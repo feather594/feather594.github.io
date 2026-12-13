@@ -215,24 +215,22 @@ button,
   background-color: #060815 !important;
 }
 
-#banner::before,
-#banner::after {
+.is-home #banner::before,
+.is-home #banner::after {
   position: absolute;
   inset: -18%;
   content: "";
   pointer-events: none;
 }
 
-#banner::before {
+.is-home #banner::before {
   background:
     radial-gradient(ellipse at 13% 32%, rgba(49, 203, 255, 0.17), transparent 27%),
     radial-gradient(ellipse at 76% 28%, rgba(99, 83, 255, 0.26), transparent 32%),
     radial-gradient(ellipse at 92% 70%, rgba(152, 83, 255, 0.18), transparent 25%);
-  filter: blur(20px);
-  animation: mirage-aurora 13s ease-in-out infinite alternate;
 }
 
-#banner::after {
+.is-home #banner::after {
   opacity: 0.24;
   background-image:
     linear-gradient(rgba(117, 232, 255, 0.08) 1px, transparent 1px),
@@ -249,104 +247,6 @@ body:not(.is-home) #banner {
     radial-gradient(ellipse at 102% 63%, rgba(132, 73, 218, 0.3), transparent 37%),
     radial-gradient(ellipse at 73% -14%, rgba(67, 85, 190, 0.16), transparent 31%),
     linear-gradient(127deg, #040916 0%, #07091c 48%, #090821 100%) !important;
-}
-
-body:not(.is-home) #banner::before {
-  inset: -13% -7%;
-  z-index: 0;
-  opacity: 1;
-  background:
-    radial-gradient(
-      ellipse 73% 116% at -17% 91%,
-      transparent 0 38%,
-      rgba(42, 221, 235, 0.44) 44%,
-      rgba(28, 134, 205, 0.2) 51%,
-      transparent 60%
-    ),
-    radial-gradient(
-      ellipse 49% 83% at 17% 111%,
-      transparent 0 39%,
-      rgba(31, 152, 218, 0.32) 46%,
-      rgba(36, 90, 181, 0.12) 54%,
-      transparent 64%
-    ),
-    radial-gradient(
-      ellipse 41% 68% at 42% -25%,
-      transparent 0 36%,
-      rgba(64, 120, 218, 0.22) 45%,
-      transparent 58%
-    ),
-    radial-gradient(
-      ellipse 75% 121% at 116% -8%,
-      transparent 0 35%,
-      rgba(158, 79, 232, 0.42) 43%,
-      rgba(76, 91, 211, 0.19) 52%,
-      transparent 62%
-    ),
-    radial-gradient(
-      ellipse 43% 62% at 88% 118%,
-      transparent 0 37%,
-      rgba(122, 70, 218, 0.28) 46%,
-      transparent 61%
-    ),
-    radial-gradient(
-      ellipse 34% 56% at 67% -12%,
-      transparent 0 42%,
-      rgba(84, 76, 205, 0.22) 49%,
-      transparent 62%
-    ),
-    radial-gradient(ellipse 26% 43% at 4% 33%, rgba(23, 196, 224, 0.2), transparent 72%),
-    radial-gradient(ellipse 27% 47% at 96% 71%, rgba(141, 68, 221, 0.22), transparent 73%);
-  filter: blur(11px) saturate(142%);
-  mix-blend-mode: screen;
-  transform-origin: 39% 61%;
-  animation: mirage-nebula-drift 26s cubic-bezier(0.42, 0, 0.22, 1) infinite alternate;
-  will-change: transform;
-}
-
-body:not(.is-home) #banner::after {
-  inset: -15% -8%;
-  z-index: 0;
-  opacity: 0.82;
-  background-image:
-    repeating-radial-gradient(
-      ellipse 78% 126% at -15% 112%,
-      transparent 0 13px,
-      rgba(87, 216, 232, 0.105) 15px,
-      transparent 18px 31px
-    ),
-    repeating-radial-gradient(
-      ellipse 56% 91% at 21% 119%,
-      transparent 0 18px,
-      rgba(49, 145, 211, 0.085) 20px,
-      transparent 23px 39px
-    ),
-    repeating-radial-gradient(
-      ellipse 73% 116% at 115% -17%,
-      transparent 0 16px,
-      rgba(169, 103, 231, 0.095) 18px,
-      transparent 21px 36px
-    ),
-    repeating-radial-gradient(
-      ellipse 49% 78% at 83% 118%,
-      transparent 0 21px,
-      rgba(119, 88, 218, 0.075) 23px,
-      transparent 26px 45px
-    ),
-    repeating-linear-gradient(
-      112deg,
-      transparent 0 17px,
-      rgba(62, 151, 210, 0.035) 18px,
-      transparent 20px 37px
-    );
-  background-position: 0 0, 2% 3%, 100% 0, 96% 100%, 0 0;
-  background-size: 100% 100%, 103% 106%, 100% 100%, 106% 102%, 170% 170%;
-  filter: blur(0.35px);
-  mask-image: linear-gradient(108deg, #000 0%, rgba(0, 0, 0, 0.72) 29%, transparent 48%, rgba(0, 0, 0, 0.58) 67%, #000 100%);
-  -webkit-mask-image: linear-gradient(108deg, #000 0%, rgba(0, 0, 0, 0.72) 29%, transparent 48%, rgba(0, 0, 0, 0.58) 67%, #000 100%);
-  mix-blend-mode: screen;
-  animation: mirage-ink-sand 33s ease-in-out infinite alternate;
-  will-change: transform, background-position;
 }
 
 #banner .mask {
@@ -410,82 +310,77 @@ body:not(.is-home) #banner .mask {
   text-align: center;
 }
 
+/* Reuse the existing Fluid orbit slot. Keep the rose clear of the top bar
+   and the lower edge even when the browser window is short. */
 .mirage-orbit {
+  --mirage-rose-size: min(36vw, 36rem, 65vh, max(9rem, 100vh - 170px));
   position: absolute;
   top: 50%;
-  right: 2%;
-  width: min(42vw, 43rem);
-  aspect-ratio: 1;
-  transform: translateY(-47%);
+  right: min(21vw, 21.5rem);
+  width: var(--mirage-rose-size);
+  height: var(--mirage-rose-size);
+  transform: translate(50%, -47%);
   opacity: 0.78;
   pointer-events: none;
 }
 
-.orbit-ring,
-.orbit-core,
-.orbit-node {
+.mirage-orbit > span {
+  display: none;
+}
+
+/* Two transparent bitmaps per header. Only their transforms animate. */
+.mirage-bloom {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.mirage-bloom > canvas {
   position: absolute;
   display: block;
-  border-radius: 50%;
+  pointer-events: none;
+  animation: mirage-bloom-spin 176s linear infinite reverse;
 }
 
-.orbit-ring {
-  top: 50%;
-  left: 50%;
-  border: 1px solid rgba(135, 188, 255, 0.34);
+.mirage-bloom > canvas:last-child {
+  animation-duration: 144s;
+  animation-direction: normal;
 }
 
-.orbit-ring-a {
-  width: 82%;
-  height: 48%;
-  transform: translate(-50%, -50%) rotate(17deg);
-  animation: mirage-orbit-a 18s linear infinite;
+.is-home .mirage-bloom > canvas:first-child {
+  animation-duration: 155s;
+  animation-direction: normal;
 }
 
-.orbit-ring-b {
-  width: 74%;
-  height: 39%;
-  transform: translate(-50%, -50%) rotate(82deg);
-  border-color: rgba(170, 140, 255, 0.42);
-  animation: mirage-orbit-b 22s linear infinite reverse;
+.is-home .mirage-bloom > canvas:last-child {
+  animation-duration: 100s;
+  animation-direction: reverse;
 }
 
-.orbit-ring-c {
-  width: 56%;
-  height: 56%;
-  transform: translate(-50%, -50%) rotate(-14deg);
-  border-color: rgba(117, 232, 255, 0.2);
+.mirage-bloom.is-paused > canvas {
+  animation-play-state: paused;
 }
 
-.orbit-core {
-  top: 50%;
-  left: 50%;
-  width: 18%;
-  height: 18%;
-  transform: translate(-50%, -50%);
-  background: radial-gradient(circle at 36% 32%, rgba(255, 255, 255, 0.84), rgba(92, 102, 218, 0.2) 22%, rgba(53, 51, 134, 0.12) 55%, transparent 72%);
-  filter: blur(1px);
-  box-shadow: 0 0 80px rgba(94, 94, 246, 0.22);
+.is-post .mirage-bloom {
+  opacity: 0.54;
 }
 
-.orbit-node {
-  width: 0.72rem;
-  height: 0.72rem;
-  background: #f4f6ff;
-  box-shadow: 0 0 12px #fff, 0 0 30px #75e8ff;
+@media (max-width: 650px) {
+  .is-post .mirage-bloom {
+    opacity: 0.38;
+  }
 }
 
-.orbit-node-a {
-  top: 30%;
-  right: 10%;
+@keyframes mirage-bloom-spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
 }
 
-.orbit-node-b {
-  bottom: 20%;
-  left: 27%;
-  width: 0.48rem;
-  height: 0.48rem;
-  background: #aa8cff;
+@media (prefers-reduced-motion: reduce) {
+  .mirage-bloom > canvas {
+    animation-name: none;
+  }
 }
 
 .scroll-down-bar {
@@ -506,6 +401,52 @@ body:not(.is-home) #subtitle {
   font-size: clamp(2.2rem, 5vw, 4.6rem);
   font-weight: 400;
   letter-spacing: -0.02em;
+}
+
+/* Light banner only. Leave Fluid navigation and the article surfaces intact. */
+html:is([data-user-color-scheme="light"], [data-default-color-scheme="light"]:not([data-user-color-scheme])) body #banner {
+  --subtitle-color: #172341;
+  background:
+    radial-gradient(ellipse at 0% 30%, rgba(100, 212, 240, 0.28), transparent 45%),
+    radial-gradient(ellipse at 100% 66%, rgba(164, 142, 255, 0.31), transparent 47%),
+    linear-gradient(122deg, #ecf7ff 0%, #f8f9ff 49%, #efedff 100%) !important;
+}
+
+html:is([data-user-color-scheme="light"], [data-default-color-scheme="light"]:not([data-user-color-scheme])) .is-home #banner::before {
+  content: none;
+}
+
+html:is([data-user-color-scheme="light"], [data-default-color-scheme="light"]:not([data-user-color-scheme])) .is-home #banner::after {
+  background-image:
+    linear-gradient(rgba(103, 135, 195, 0.17) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(103, 135, 195, 0.17) 1px, transparent 1px);
+}
+
+html:is([data-user-color-scheme="light"], [data-default-color-scheme="light"]:not([data-user-color-scheme])) .is-home #banner .mask {
+  background: linear-gradient(104deg, rgba(255, 255, 255, 0.15), transparent 75%) !important;
+}
+
+html:is([data-user-color-scheme="light"], [data-default-color-scheme="light"]:not([data-user-color-scheme])) body:not(.is-home) #banner .mask {
+  background: radial-gradient(
+    ellipse at 50% 47%,
+    rgba(255, 255, 255, 0.65) 0 13%,
+    rgba(251, 252, 255, 0.27) 39%,
+    transparent 72%
+  ) !important;
+}
+
+html:is([data-user-color-scheme="light"], [data-default-color-scheme="light"]:not([data-user-color-scheme])) #banner .mirage-home-title {
+  color: #172341;
+  text-shadow: none;
+}
+
+html:is([data-user-color-scheme="light"], [data-default-color-scheme="light"]:not([data-user-color-scheme])) #banner .mirage-home-subtitle {
+  color: #415577;
+}
+
+html:is([data-user-color-scheme="light"], [data-default-color-scheme="light"]:not([data-user-color-scheme])) #banner .scroll-down-bar i {
+  color: #276896;
+  filter: none;
 }
 
 /* Main surfaces */
@@ -1537,73 +1478,6 @@ footer a {
   transform: translateY(0);
 }
 
-@keyframes mirage-aurora {
-  from { transform: translate3d(-2%, -1%, 0) rotate(-2deg) scale(1); }
-  to { transform: translate3d(3%, 2%, 0) rotate(2deg) scale(1.06); }
-}
-
-@keyframes mirage-nebula-drift {
-  0% {
-    transform: translate3d(-3.5%, 1.5%, 0) rotate(-5deg) scale(1.03, 0.96);
-  }
-  38% {
-    transform: translate3d(1.8%, -2.4%, 0) rotate(-1deg) scale(1.08, 0.94);
-  }
-  71% {
-    transform: translate3d(-0.8%, 2.8%, 0) rotate(3deg) scale(1.02, 1.04);
-  }
-  100% {
-    transform: translate3d(3.2%, -1.2%, 0) rotate(6deg) scale(1.09, 0.98);
-  }
-}
-
-@keyframes mirage-ink-sand {
-  0% {
-    background-position: 0 0, 2% 3%, 100% 0, 96% 100%, 0 0;
-    transform: translate3d(-1%, 0.8%, 0) rotate(-0.7deg) scale(1.02);
-  }
-  43% {
-    background-position: 2% -3%, -1% 6%, 97% 4%, 101% 96%, 7% -5%;
-    transform: translate3d(1.2%, -0.9%, 0) rotate(0.35deg) scale(1.035);
-  }
-  100% {
-    background-position: -3% 5%, 6% -2%, 104% -3%, 92% 105%, -9% 8%;
-    transform: translate3d(-0.4%, 1.4%, 0) rotate(0.9deg) scale(1.015);
-  }
-}
-
-@keyframes mirage-orbit-a {
-  from { transform: translate(-50%, -50%) rotate(17deg); }
-  to { transform: translate(-50%, -50%) rotate(377deg); }
-}
-
-@keyframes mirage-orbit-b {
-  from { transform: translate(-50%, -50%) rotate(82deg); }
-  to { transform: translate(-50%, -50%) rotate(442deg); }
-}
-
-/* Keep the aurora artwork on a wide canvas instead of stretching it to
-   tablet and phone banner proportions. The banner crops this canvas. */
-@media (max-width: 1180px) {
-  body:not(.is-home) #banner::before,
-  body:not(.is-home) #banner::after {
-    inset: auto;
-    top: 50%;
-    left: 50%;
-    width: max(130vw, 180vh);
-    height: max(90vh, 50vw);
-    translate: -50% -50%;
-  }
-
-  body:not(.is-home) #banner::before {
-    transform-origin: 50% 50%;
-  }
-
-  body:not(.is-home) #banner::after {
-    background-size: 100% 100%, 103% 106%, 100% 100%, 106% 102%, 170% 170%;
-  }
-}
-
 @media (max-width: 991px) {
   .navbar {
     width: calc(100% - 28px);
@@ -1622,8 +1496,9 @@ footer a {
   }
 
   .mirage-orbit {
-    right: -12%;
-    width: 54vw;
+    --mirage-rose-size: min(42vw, 60vh, max(8rem, 100vh - 166px));
+    right: -4%;
+    transform: translateY(-47%);
     opacity: 0.46;
   }
 
@@ -1684,9 +1559,10 @@ footer a {
   }
 
   .mirage-orbit {
-    top: 39%;
-    right: -28%;
-    width: 88vw;
+    --mirage-rose-size: min(68vw, 38vh, max(6rem, 100vh - 150px));
+    top: 31%;
+    right: 0;
+    transform: translateY(-50%);
     opacity: 0.28;
   }
 
@@ -1760,6 +1636,12 @@ footer a {
 
   .markdown-body .mirage-404__action {
     width: min(100%, 18rem);
+  }
+}
+
+@media (max-width: 767px) and (max-height: 480px) {
+  .mirage-orbit {
+    top: 51%;
   }
 }
 

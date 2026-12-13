@@ -849,6 +849,190 @@
     });
   }
 
+  // The banner is rendered once per size and theme. CSS rotates the bitmaps;
+  // scrolling never recomputes the curves or starts a JavaScript frame loop.
+  function initBannerBloom() {
+    var banner = document.getElementById('banner');
+    if (!banner || banner.querySelector('.mirage-bloom')) return;
+
+    var root = document.documentElement;
+    var home = document.body.classList.contains('is-home');
+    var host = home ? banner.querySelector('.mirage-orbit') : banner;
+    if (!host) return;
+
+    var bloom = document.createElement('div');
+    var layers = [];
+    var visible = true;
+    var resizeTimer;
+    var lastRender = '';
+    var tau = 2 * Math.PI;
+
+    bloom.className = 'mirage-bloom';
+    bloom.setAttribute('aria-hidden', 'true');
+    for (var i = 0; i < 2; i++) {
+      var canvas = document.createElement('canvas');
+      var context = canvas.getContext('2d');
+      if (!context) return;
+      layers.push({ canvas: canvas, context: context, paths: [], size: 0 });
+      bloom.appendChild(canvas);
+    }
+    host.insertBefore(bloom, host.firstChild);
+
+    function dot(ctx, x, y, radius, fill) {
+      ctx.beginPath();
+      ctx.arc(x, y, radius, 0, tau);
+      ctx.fillStyle = fill;
+      ctx.fill();
+    }
+
+    function glow(ctx, x, y, radius, color, opacity) {
+      var fill = ctx.createRadialGradient(x, y, 0, x, y, radius);
+      fill.addColorStop(0, tint(color, opacity));
+      fill.addColorStop(0.28, tint(color, opacity * 0.46));
+      fill.addColorStop(1, tint(color, 0));
+      dot(ctx, x, y, radius, fill);
+    }
+
+    function tint(color, alpha) {
+      return color + ('0' + Math.round(alpha * 255).toString(16)).slice(-2);
+    }
+
+    // Keep the paths for a theme change without restarting either rotation.
+    function curve(size, layerIndex, line) {
+      var path = new Path2D();
+      var fraction = line / 53;
+      var petals = home ? 5 : (layerIndex ? 9 : 7);
+      var base = home ? 0.31 : 0.305 - 0.15 * fraction;
+      var amplitude = home ? 0.15 : 0.171 - 0.096 * fraction;
+      var phase = home ? line * 0.095 : 0;
+      var angle = home ? -line * 0.014 : 0.54 * fraction + 0.31 * layerIndex;
+      var step = home ? 0.006 : 0.0038;
+      var end = home ? 6.29 : tau;
+      var scale = home && layerIndex ? 0.73 : 1;
+
+      for (var t = 0; t < end; t += step) {
+        var radius = size * (base + amplitude * Math.cos(petals * t + phase)) * scale;
+        path.lineTo(radius * Math.cos(t + angle), radius * Math.sin(t + angle));
+      }
+      path.closePath();
+      return path;
+    }
+
+    function paint(layer, index, size, light) {
+      var ctx = layer.context;
+      var ink = home
+        ? (light ? ['#006f96', '#663abb'] : ['#80dddf', '#aa9bff'])
+        : (light ? ['#087fa5', '#664aba'] : ['#75e8ff', '#b39aff']);
+      var color = ink[index];
+      var accent = home
+        ? (light ? '#b36224' : '#ffbe87')
+        : (light ? '#b16625' : '#ffce93');
+      var count = home ? 36 : 54;
+
+      if (!home) glow(ctx, 0, 0, size * 0.49, color, light ? 0.075 : 0.115);
+      for (var line = 0; line < count; line++) {
+        if (!layer.paths[line]) layer.paths[line] = curve(size, index, line);
+        var strong = line % 9 === 0;
+        if (home) {
+          ctx.lineWidth = 0.85;
+          ctx.strokeStyle = color + (light ? (strong ? 'c0' : '5c') : (strong ? 'ac' : '45'));
+        } else {
+          ctx.lineWidth = strong ? 0.95 : 0.72;
+          ctx.strokeStyle = line === 0 ? tint(accent, 0.74) : tint(color, strong ? 0.57 : 0.225);
+        }
+        ctx.stroke(layer.paths[line]);
+      }
+
+      var tips = home ? 10 : (index ? 9 : 7);
+      for (var k = 0; k < tips; k++) {
+        var a = k * tau / tips + (home ? 0 : 0.31 * index);
+        var distance = size * (home ? 0.47 : 0.476);
+        var x = distance * Math.cos(a);
+        var y = distance * Math.sin(a);
+        if (home) {
+          dot(ctx, x, y, k % 2 ? 1 : 2, index ? color : accent);
+        } else {
+          dot(ctx, x, y, 1.9, accent);
+          glow(ctx, x, y, 12, accent, 0.45);
+          dot(ctx, 0.39 * size * Math.cos(a + 0.12), 0.39 * size * Math.sin(a + 0.12), 1.45, color);
+        }
+      }
+    }
+
+    function render() {
+      if (!visible || document.hidden) return;
+      var width = bloom.clientWidth;
+      var height = bloom.clientHeight;
+      if (!width || !height) return;
+
+      var theme = root.getAttribute('data-user-color-scheme') || root.getAttribute('data-default-color-scheme');
+      var light = theme === 'light';
+      var size = home
+        ? Math.min(width, height)
+        : Math.min(width * (width < 680 ? 0.85 : 0.635), height * 1.49, 1024);
+      // Cap Retina allocations at about 1.1 megapixels per layer.
+      var ratio = Math.min(1.5, window.devicePixelRatio || 1, Math.sqrt(1100000) / size);
+      var key = [width, height, light, ratio].join('/');
+      if (key === lastRender) return;
+
+      layers.forEach(function (layer, index) {
+        var node = layer.canvas;
+        var ctx = layer.context;
+        var pixels = Math.ceil(size * ratio);
+        var cx = home ? width / 2 : width * (index ? 0.946 : 0.047);
+        var cy = home ? height / 2 : height * (index ? 0.43 : 0.69);
+
+        node.style.left = (cx - size / 2) + 'px';
+        node.style.top = (cy - size / 2) + 'px';
+        if (layer.size !== size) {
+          layer.paths = [];
+          layer.size = size;
+          node.style.width = size + 'px';
+          node.style.height = size + 'px';
+        }
+        if (node.width !== pixels || node.height !== pixels) {
+          node.width = pixels;
+          node.height = pixels;
+        }
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        ctx.clearRect(0, 0, pixels, pixels);
+        ctx.scale(ratio, ratio);
+        ctx.translate(size / 2, size / 2);
+        paint(layer, index, size, light);
+      });
+      lastRender = key;
+    }
+
+    function syncVisibility() {
+      bloom.classList.toggle('is-paused', !visible || document.hidden);
+      render();
+    }
+
+    function onResize() {
+      window.clearTimeout(resizeTimer);
+      resizeTimer = window.setTimeout(render, 140);
+    }
+
+    if ('MutationObserver' in window) {
+      new MutationObserver(render).observe(root, {
+        attributes: true,
+        attributeFilter: ['data-user-color-scheme', 'data-default-color-scheme']
+      });
+    }
+    if ('ResizeObserver' in window) {
+      new ResizeObserver(onResize).observe(bloom);
+    }
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(function (entries) {
+        visible = entries[entries.length - 1].isIntersecting;
+        syncVisibility();
+      }).observe(banner);
+    }
+    window.addEventListener('resize', onResize, { passive: true });
+    document.addEventListener('visibilitychange', syncVisibility);
+    syncVisibility();
+  }
+
   function ready() {
     var root = document.documentElement;
     var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -903,6 +1087,7 @@
 
     initAutoHideNavbar();
     initGutterNetwork(reduceMotion);
+    initBannerBloom();
   }
 
   if (document.readyState === 'loading') {
