@@ -150,7 +150,7 @@
     'Matlab编程及其应用 (1.5)(通过)(二等级制课程)': 'Matlab Programming and Application (1.5)(Pass)(graded on a pass/fail basis)',
     '兴趣爱好：': 'Interests:',
     '跑步（巅峰时期三公里配速3分50，已经回不去力）、游泳等': 'Running (my best 3 km pace was 3:50 per kilometre, though those days are gone), swimming, and more.',
-    '炉石传说玩家、Steam等级40（doge）': 'Hearthstone player and Steam level 40 (doge).',
+    '炉石传说玩家、Steam等级42（doge）': 'Hearthstone player and Steam level 42 (doge).',
     '曾获荣誉：': 'Honors and Awards:',
     '2026/10 2026春季学期优秀助教': '2026/10 Outstanding Teaching Assistant Award of Spring 2026',
     '2025/12 全国大学生数学竞赛安徽省数学组二等奖': '2025/12 Chinese College Mathematics Competitions (Anhui Province), 2nd Prize, Mathematics Category',

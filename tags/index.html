@@ -444,7 +444,94 @@
 
   <script  src="/js/local-search.js" ></script>
 
-  <script defer src="https://cdn.busuanzi.cc/busuanzi/3.6.9/busuanzi.min.js" ></script>
+  <script id="mirage-stats-b">(function mirageCounters(server) {
+  'use strict';
+  if (window.__mirageStatsB) return;
+  window.__mirageStatsB = true;
+
+  const el = key => document.getElementById('busuanzi_' + key) ||
+                    document.getElementById('busuanzi_value_' + key);
+  const page = el('page_pv');
+  if (!page && !el('site_pv') && !el('site_uv')) return;
+  const live = location.origin === 'https://feather594.github.io';
+  const local = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
+  if (!live && !local) return;
+  const test = !live || new URLSearchParams(location.search).get('mirage_check') === '1';
+  let path = location.pathname.replace(/\/index\.html$/i, '/');
+  if (!path.endsWith('/') && !/\.[^/]+$/.test(path)) path += '/';
+  // 列表、归档和首页只上报全站。单页键保留路径大小写，去掉 query 和 hash。
+  if (!page) path = '/';
+  const prefix = 'mirage:stats:v1:' + server + ':';
+  const siteKey = prefix + 'site';
+  const pageKey = prefix + 'page:' + path;
+  const number = n => Number.isSafeInteger(n) && n >= 0;
+  function display(key, value, saved) {
+    const node = el(key);
+    if (!node || !number(value)) return;
+    node.textContent = String(value);
+    if (saved) {
+      node.title = (document.documentElement.lang.startsWith('en') ? 'Cached · ' : '缓存于 ') +
+        new Date(saved).toLocaleString();
+    } else {
+      node.removeAttribute('title');
+    }
+    const box = document.getElementById('busuanzi_container_' + key);
+    if (box) box.style.display = 'inline';
+  }
+  function cached(key) {
+    try {
+      const old = JSON.parse(localStorage.getItem(key));
+      return old && number(old.saved) && old.saved > 0 ? old : null;
+    } catch (_) { return null; }
+  }
+  function save(key, data) {
+    try { localStorage.setItem(key, JSON.stringify(data)); } catch (_) {}
+  }
+  function paintSite(data) {
+    if (data && number(data.pv) && number(data.uv)) {
+      display('site_pv', data.pv, data.saved);
+      display('site_uv', data.uv, data.saved);
+    }
+  }
+  const fromCache = cached(siteKey);
+  paintSite(fromCache);
+  if (page) {
+    const old = cached(pageKey);
+    if (old) display('page_pv', old.page, old.saved);
+  }
+
+  let requested = false;
+  async function update() {
+    if (requested) return;
+    requested = true;
+    const controller = new AbortController();
+    const guard = setTimeout(() => controller.abort(), 8000);
+    try {
+      const url = test ? server + '?path=' + encodeURIComponent(path) : server;
+      const options = {
+        method: test ? 'GET' : 'POST', credentials: 'omit', cache: 'no-store',
+        referrerPolicy: 'no-referrer', signal: controller.signal
+      };
+      // 普通字符串请求避免跨域预检。失败不重试，避免已经写入时重复计数。
+      if (!test) options.body = JSON.stringify({ path: path });
+      const res = await fetch(url, options);
+      if (!res.ok) return;
+      const data = await res.json();
+      if (!data || data.ok !== true || data.path !== path ||
+          !number(data.pv) || !number(data.uv) || (page && !number(data.page))) return;
+      const saved = Date.now();
+      paintSite(data);
+      if (page) display('page_pv', data.page);
+      save(siteKey, { pv: data.pv, uv: data.uv, saved: saved });
+      if (page) save(pageKey, { page: data.page, saved: saved });
+    } catch (_) {
+      // 离线、超时、存储受限或接口异常均保留原有数字。
+    } finally { clearTimeout(guard); }
+  }
+  const queue = () => window.setTimeout(update, 0);
+  if (document.readyState === 'complete') queue();
+  else window.addEventListener('load', queue, { once: true });
+})("https://mirage-views-916b3cda6167.netlify.app/.netlify/functions/counter");</script>
 
 
 

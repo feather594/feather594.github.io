@@ -47,7 +47,7 @@
 <meta property="og:locale" content="zh_CN">
 <meta property="og:image" content="https://feather594.github.io/img/og.png">
 <meta property="article:published_time" content="2026-09-01T13:00:00.000Z">
-<meta property="article:modified_time" content="2026-12-06T02:47:09.196Z">
+<meta property="article:modified_time" content="2026-12-14T05:36:57.199Z">
 <meta property="article:author" content="Mirage">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://feather594.github.io/img/og.png">
@@ -398,10 +398,10 @@
             <tr><td class="course-session">24</td><td>11/25</td><td>Jordan标准形相关例题</td><td>无作业</td></tr>
             <tr><td rowspan="2">十四</td><td class="course-session">——</td><td>11/29</td><td><span style="color:red;">期中考试</span></td><td><span style="color:red;">地点：5503,5504，时间：09:00-11:00</td><td rowspan="1">——</td><td rowspan="1">——</td></tr>
             <tr><td class="course-session">25</td><td>11/30</td><td>Euclid空间回顾与引入</td><td><a href="/files/LAB2/HW14.pdf" target="_blank">P320 1,2,5,6; P327 1,2,6,7,9</a></td><td>12/13晚</td><td><a href="/files/LAB2/week14.pdf" target="_blank">week14</td></tr>
-            <tr><td rowspan="2">十五</td><td class="course-session">26</td><td>12/07</td><td></td><td></td><td rowspan="2"></td><td rowspan="2"></td></tr>
-            <tr><td class="course-session">27</td><td>12/09</td><td></td><td></td></tr>
-            <tr><td rowspan="3">十六</td><td class="course-session">28</td><td>12/13</td><td></td><td></td><td rowspan="3"></td><td rowspan="3"></td></tr>
-            <tr><td class="course-session">29</td><td>12/14</td><td></td><td></td></tr>
+            <tr><td rowspan="2">十五</td><td class="course-session">26</td><td>12/07</td><td>伴随变换与规范变换</td><td><a href="/files/LAB2/HW15-1.pdf" target="_blank">P329 15,18; P336 2,3,5,7</a></td><td rowspan="2">12/20晚</td><td rowspan="2"><a href="/files/LAB2/week15.pdf" target="_blank">week15</td></tr>
+            <tr><td class="course-session">27</td><td>12/09</td><td>规范变换继续</td><td><a href="/files/LAB2/HW15-2.pdf" target="_blank">P342 3,4,5,6</a></td></tr>
+            <tr><td rowspan="3">十六</td><td class="course-session">28</td><td>12/13</td><td>正交变换、自伴与斜自伴变换</td><td><a href="/files/LAB2/HW16-1.pdf" target="_blank">P347 2,3,4,8; P353 5,7</a></td><td rowspan="3">12/27晚</td><td rowspan="3"><a href="/files/LAB2/week16.pdf" target="_blank">week16</td></tr>
+            <tr><td class="course-session">29</td><td>12/14</td><td>方阵的正交相似</td><td><a href="/files/LAB2/HW16-2.pdf" target="_blank">P365 3,8,10,11,17</a></td></tr>
             <tr><td class="course-session">30</td><td>12/16</td><td></td><td></td></tr>
             <tr><td rowspan="2">十七</td><td class="course-session">31</td><td>12/21</td><td></td><td></td><td rowspan="2"></td><td rowspan="2"></td></tr>
             <tr><td class="course-session">32</td><td>12/23</td><td></td><td></td></tr>
@@ -685,7 +685,94 @@
 
   <script  src="/js/local-search.js" ></script>
 
-  <script defer src="https://cdn.busuanzi.cc/busuanzi/3.6.9/busuanzi.min.js" ></script>
+  <script id="mirage-stats-b">(function mirageCounters(server) {
+  'use strict';
+  if (window.__mirageStatsB) return;
+  window.__mirageStatsB = true;
+
+  const el = key => document.getElementById('busuanzi_' + key) ||
+                    document.getElementById('busuanzi_value_' + key);
+  const page = el('page_pv');
+  if (!page && !el('site_pv') && !el('site_uv')) return;
+  const live = location.origin === 'https://feather594.github.io';
+  const local = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
+  if (!live && !local) return;
+  const test = !live || new URLSearchParams(location.search).get('mirage_check') === '1';
+  let path = location.pathname.replace(/\/index\.html$/i, '/');
+  if (!path.endsWith('/') && !/\.[^/]+$/.test(path)) path += '/';
+  // 列表、归档和首页只上报全站。单页键保留路径大小写，去掉 query 和 hash。
+  if (!page) path = '/';
+  const prefix = 'mirage:stats:v1:' + server + ':';
+  const siteKey = prefix + 'site';
+  const pageKey = prefix + 'page:' + path;
+  const number = n => Number.isSafeInteger(n) && n >= 0;
+  function display(key, value, saved) {
+    const node = el(key);
+    if (!node || !number(value)) return;
+    node.textContent = String(value);
+    if (saved) {
+      node.title = (document.documentElement.lang.startsWith('en') ? 'Cached · ' : '缓存于 ') +
+        new Date(saved).toLocaleString();
+    } else {
+      node.removeAttribute('title');
+    }
+    const box = document.getElementById('busuanzi_container_' + key);
+    if (box) box.style.display = 'inline';
+  }
+  function cached(key) {
+    try {
+      const old = JSON.parse(localStorage.getItem(key));
+      return old && number(old.saved) && old.saved > 0 ? old : null;
+    } catch (_) { return null; }
+  }
+  function save(key, data) {
+    try { localStorage.setItem(key, JSON.stringify(data)); } catch (_) {}
+  }
+  function paintSite(data) {
+    if (data && number(data.pv) && number(data.uv)) {
+      display('site_pv', data.pv, data.saved);
+      display('site_uv', data.uv, data.saved);
+    }
+  }
+  const fromCache = cached(siteKey);
+  paintSite(fromCache);
+  if (page) {
+    const old = cached(pageKey);
+    if (old) display('page_pv', old.page, old.saved);
+  }
+
+  let requested = false;
+  async function update() {
+    if (requested) return;
+    requested = true;
+    const controller = new AbortController();
+    const guard = setTimeout(() => controller.abort(), 8000);
+    try {
+      const url = test ? server + '?path=' + encodeURIComponent(path) : server;
+      const options = {
+        method: test ? 'GET' : 'POST', credentials: 'omit', cache: 'no-store',
+        referrerPolicy: 'no-referrer', signal: controller.signal
+      };
+      // 普通字符串请求避免跨域预检。失败不重试，避免已经写入时重复计数。
+      if (!test) options.body = JSON.stringify({ path: path });
+      const res = await fetch(url, options);
+      if (!res.ok) return;
+      const data = await res.json();
+      if (!data || data.ok !== true || data.path !== path ||
+          !number(data.pv) || !number(data.uv) || (page && !number(data.page))) return;
+      const saved = Date.now();
+      paintSite(data);
+      if (page) display('page_pv', data.page);
+      save(siteKey, { pv: data.pv, uv: data.uv, saved: saved });
+      if (page) save(pageKey, { page: data.page, saved: saved });
+    } catch (_) {
+      // 离线、超时、存储受限或接口异常均保留原有数字。
+    } finally { clearTimeout(guard); }
+  }
+  const queue = () => window.setTimeout(update, 0);
+  if (document.readyState === 'complete') queue();
+  else window.addEventListener('load', queue, { once: true });
+})("https://mirage-views-916b3cda6167.netlify.app/.netlify/functions/counter");</script>
 
 
 
